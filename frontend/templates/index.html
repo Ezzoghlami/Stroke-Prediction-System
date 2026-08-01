@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stroke Prediction & Health Recommendations</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'style.css' %}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🏥 Système de Prédiction d'AVC et Recommandations de Santé</h1>
+            <p class="subtitle">Prédiction d'AVC, Niveau de Glucose et Recommandations Personnalisées</p>
+        </header>
+
+        <div class="tabs">
+            <button class="tab-button active" onclick="showTab('stroke')">Prédiction AVC</button>
+            <button class="tab-button" onclick="showTab('glucose')">Prédiction Glucose</button>
+            <button class="tab-button" onclick="showTab('recommendations')">Recommandations</button>
+        </div>
+
+        <!-- Stroke Prediction Tab -->
+        <div id="stroke-tab" class="tab-content active">
+            <h2>Prédiction du Risque d'AVC</h2>
+            <form id="stroke-form" onsubmit="predictStroke(event)">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="age">Âge:</label>
+                        <input type="number" id="age" name="Age" required min="0" max="120">
+                    </div>
+                    <div class="form-group">
+                        <label for="gender">Genre:</label>
+                        <select id="gender" name="Gender" required>
+                            <option value="">Sélectionner</option>
+                            <option value="Male">Homme</option>
+                            <option value="Female">Femme</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="hypertension">Hypertension:</label>
+                        <select id="hypertension" name="hypertension" required>
+                            <option value="0">Non</option>
+                            <option value="1">Oui</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="heart_disease">Maladie Cardiaque:</label>
+                        <select id="heart_disease" name="heart_disease" required>
+                            <option value="0">Non</option>
+                            <option value="1">Oui</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="ever_married">Marié(e):</label>
+                        <select id="ever_married" name="ever_married" required>
+                            <option value="No">Non</option>
+                            <option value="Yes">Oui</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="work_type">Type de Travail:</label>
+                        <select id="work_type" name="work_type" required>
+                            <option value="Private">Privé</option>
+                            <option value="Self-employed">Indépendant</option>
+                            <option value="Govt_job">Gouvernement</option>
+                            <option value="children">Enfant</option>
+                            <option value="Never_worked">Jamais travaillé</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="residence_type">Type de Résidence:</label>
+                        <select id="residence_type" name="Residence_type" required>
+                            <option value="Urban">Urbain</option>
+                            <option value="Rural">Rural</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="avg_glucose_level">Glucose Moyen (mg/dL):<span class="info-icon" title="Niveau normal: 70-100 mg/dL (à jeun)">?</span></label>
+                        <input type="number" id="avg_glucose_level" name="avg_glucose_level" required step="0.1" min="0" placeholder="Ex: 95.5">
+                    </div>
+                    <div class="form-group">
+                        <label for="bmi">IMC (Indice de Masse Corporelle):<span class="info-icon" title="IMC = Poids (kg) / Taille² (m). Normal: 18.5-24.9">?</span></label>
+                        <input type="number" id="bmi" name="bmi" required step="0.1" min="0" max="100" placeholder="Ex: 25.5">
+                    </div>
+                    <div class="form-group">
+                        <label for="smoking_status">Statut Fumeur:</label>
+                        <select id="smoking_status" name="smoking_status" required>
+                            <option value="never smoked">Jamais fumé</option>
+                            <option value="formerly smoked">Ancien fumeur</option>
+                            <option value="smokes">Fumeur</option>
+                            <option value="Unknown">Inconnu</option>
+                        </select>
+                    </div>
+                </div>
+                <button type="submit" class="submit-btn">Prédire le Risque d'AVC</button>
+            </form>
+            <div id="stroke-result" class="result"></div>
+        </div>
+
+        <!-- Glucose Prediction Tab -->
+        <div id="glucose-tab" class="tab-content">
+            <h2>Prédiction du Niveau de Glucose</h2>
+            <form id="glucose-form" onsubmit="predictGlucose(event)">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="glucose-age">Âge:</label>
+                        <input type="number" id="glucose-age" name="Age" required min="0" max="120">
+                    </div>
+                    <div class="form-group">
+                        <label for="glucose-gender">Genre:</label>
+                        <select id="glucose-gender" name="Gender" required>
+                            <option value="">Sélectionner</option>
+                            <option value="Male">Homme</option>
+                            <option value="Female">Femme</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="glucose-bmi">IMC:</label>
+                        <input type="number" id="glucose-bmi" name="BMI" required step="0.1" min="0" max="100">
+                    </div>
+                    <div class="form-group">
+                        <label for="glucose-smoking">Statut Fumeur:</label>
+                        <select id="glucose-smoking" name="Smoking_Status" required>
+                            <option value="Non-smoker">Non-fumeur</option>
+                            <option value="Current smoker">Fumeur</option>
+                            <option value="Former smoker">Ancien fumeur</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="glucose-activity">Niveau d'Activité:</label>
+                        <select id="glucose-activity" name="Physical_Activity_Level" required>
+                            <option value="Sedentary">Sédentaire</option>
+                            <option value="Lightly Active">Légèrement actif</option>
+                            <option value="Moderately Active">Modérément actif</option>
+                            <option value="Highly Active">Très actif</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="glucose-diet">Type de Régime:</label>
+                        <select id="glucose-diet" name="Diet_Type" required>
+                            <option value="Balanced">Équilibré</option>
+                            <option value="Vegetarian">Végétarien</option>
+                            <option value="Vegan">Végan</option>
+                            <option value="Keto">Keto</option>
+                            <option value="High Protein">Riche en protéines</option>
+                            <option value="Mediterranean">Méditerranéen</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="glucose-hba1c">HbA1c (%)<span class="info-icon" title="Hémoglobine glyquée. Normal: &lt;5.7%. Pré-diabète: 5.7-6.4%. Diabète: &gt;=6.5%">?</span></label>
+                        <input type="number" id="glucose-hba1c" name="HbA1c" required step="0.1" min="3" max="15" placeholder="Ex: 5.6">
+                    </div>
+                </div>
+                <button type="submit" class="submit-btn">Prédire le Niveau de Glucose</button>
+            </form>
+            <div id="glucose-result" class="result"></div>
+        </div>
+
+        <!-- Recommendations Tab -->
+        <div id="recommendations-tab" class="tab-content">
+            <h2>Recommandations Personnalisées</h2>
+            <form id="recommendations-form" onsubmit="getRecommendations(event)">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="rec-age">Âge:</label>
+                        <input type="number" id="rec-age" name="Age" required min="0" max="120">
+                    </div>
+                    <div class="form-group">
+                        <label for="rec-gender">Genre:</label>
+                        <select id="rec-gender" name="Gender" required>
+                            <option value="">Sélectionner</option>
+                            <option value="Male">Homme</option>
+                            <option value="Female">Femme</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="rec-bmi">IMC:</label>
+                        <input type="number" id="rec-bmi" name="BMI" required step="0.1" min="0" max="100">
+                    </div>
+                    <div class="form-group">
+                        <label for="rec-smoking">Statut Fumeur:</label>
+                        <select id="rec-smoking" name="Smoking_Status" required>
+                            <option value="Non-smoker">Non-fumeur</option>
+                            <option value="Current smoker">Fumeur</option>
+                            <option value="Former smoker">Ancien fumeur</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="rec-activity">Niveau d'Activité:</label>
+                        <select id="rec-activity" name="Physical_Activity_Level" required>
+                            <option value="Sedentary">Sédentaire</option>
+                            <option value="Lightly Active">Légèrement actif</option>
+                            <option value="Moderately Active">Modérément actif</option>
+                            <option value="Highly Active">Très actif</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="rec-diet">Type de Régime:</label>
+                        <select id="rec-diet" name="Diet_Type" required>
+                            <option value="Balanced">Équilibré</option>
+                            <option value="Vegetarian">Végétarien</option>
+                            <option value="Vegan">Végan</option>
+                            <option value="Keto">Keto</option>
+                            <option value="High Protein">Riche en protéines</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="rec-glucose">Niveau de Glucose:</label>
+                        <input type="number" id="rec-glucose" name="Glucose_Level" required step="0.1" min="0">
+                    </div>
+                    <div class="form-group">
+                        <label for="rec-bp">Tension Artérielle:</label>
+                        <input type="text" id="rec-bp" name="Blood_Pressure" placeholder="120/80" required>
+                    </div>
+                </div>
+                <button type="submit" class="submit-btn">Obtenir les Recommandations</button>
+            </form>
+            <div id="recommendations-result" class="result"></div>
+        </div>
+        
+        <!-- Footer -->
+        <footer style="background: #f8f9fa; padding: 30px; text-align: center; color: #666; border-top: 2px solid #e9ecef;">
+            <p style="margin-bottom: 10px;"><strong>⚠️ Avertissement Médical</strong></p>
+            <p style="font-size: 0.9em; line-height: 1.6; max-width: 800px; margin: 0 auto;">
+                Ce système de prédiction est à des fins éducatives uniquement. Les résultats ne remplacent pas 
+                un diagnostic médical professionnel. Consultez toujours un professionnel de santé qualifié pour 
+                des conseils médicaux personnalisés.
+            </p>
+            <p style="margin-top: 15px; font-size: 0.85em; color: #999;">
+                Système de Prédiction d'AVC & Recommandations de Santé © 2024
+            </p>
+        </footer>
+    </div>
+
+    <script src="{% static 'script.js' %}"></script>
+</body>
+</html>
